@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>漂流瓶</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 漂流瓶页面专用样式 */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 80px;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 漂流瓶页面专用样式 */
+        .bottle-page-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            background-color: #FFFFFF;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 背景水波纹肌理 */
+        .bottle-page-container::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background-image: url('data:image/svg+xml,%3Csvg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M0,50 Q25,30 50,50 T100,50 L100,100 L0,100 Z" fill="%23A0D5EF" opacity="0.05"/%3E%3C/svg%3E');
+            background-repeat: repeat-x;
+            background-size: 200px 100px;
+            z-index: 0;
+        }
+        
+        /* 左侧扔漂流瓶区域 */
+        .left-section {
+            flex: 0 0 40%;
+            padding: 60px 40px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 右侧捡漂流瓶区域 */
+        .right-section {
+            flex: 0 0 60%;
+            padding: 60px 40px;
+            position: relative;
+            z-index: 1;
+            border-left: 1px solid #E8F0F5;
+            background: linear-gradient(to right, #FFFFFF 0%, #F5FAFE 100%);
+        }
+        
+        /* 海浪分割线 */
+        .wave-divider {
+            position: absolute;
+            top: 0;
+            left: 40%;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(to bottom, #E8F5FF, #D1E9FF);
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+        
+        /* 区域标题 */
+        .section-title {
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            color: #5CA8CC;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* 标题图标 */
+        .title-icon {
+            font-size: 20px;
+        }
+        
+        /* 输入框样式 */
+        .bottle-input {
+            width: 100%;
+            min-height: 120px;
+            max-height: 200px;
+            padding: 16px;
+            border: none;
+            border-radius: 20px;
+            background-color: #F5FAFE;
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+            font-size: 16px;
+            color: #4A4A4A;
+            resize: vertical;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        .bottle-input::placeholder {
+            color: #99BFD8;
+        }
+        
+        .bottle-input:focus {
+            background-color: #EDF7FF;
+            border: 1px solid #A0D5EF;
+        }
+        
+        /* 扔出按钮 */
+        .throw-btn {
+            display: block;
+            width: 180px;
+            height: 48px;
+            margin: 16px auto 0;
+            background-color: #78BEDD;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 30px;
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .throw-btn:hover {
+            background-color: #5CA8CC;
+            transform: scale(1.03);
+            animation: waveSway 0.5s ease-in-out infinite alternate;
+        }
+        
+        /* 海浪轻晃动画 */
+        @keyframes waveSway {
+            0% {
+                transform: scale(1.03) translateX(-2px);
+            }
+            100% {
+                transform: scale(1.03) translateX(2px);
+            }
+        }
+        
+        .throw-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* 捡漂流瓶区域 */
+        .pick-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        /* 漂流瓶插画容器 */
+        .bottle-illustration-container {
+            position: relative;
+            width: 200px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 漂流瓶插画 */
+        .bottle-illustration {
+            width: 150px;
+            height: 200px;
+            background-color: #F5FAFE;
+            border: 2px solid #A0D5EF;
+            border-radius: 75px 75px 20px 20px;
+            position: relative;
+            animation: float 2s ease-in-out infinite;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        /* 漂流瓶浮动动画 */
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        /* 漂流瓶内部 */
+        .bottle-illustration::before {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            background-color: #A0D5EF;
+            border-radius: 15px;
+        }
+        
+        /* 漂流瓶盖子 */
+        .bottle-illustration::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 20px;
+            background-color: #5CA8CC;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        /* 捡瓶提示文字 */
+        .pick-tip {
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+            font-size: 14px;
+            color: #99BFD8;
+            text-align: center;
+        }
+        
+        /* 漂流瓶内容展示区 */
+        .bottle-content {
+            width: 100%;
+            padding: 20px;
+            background-color: #F5FAFE;
+            border-radius: 24px;
+            box-shadow: 0 6px 12px rgba(160, 213, 239, 0.1);
+            margin-top: 20px;
+            animation: slideIn 0.6s ease-in-out;
+            position: relative;
+        }
+        
+        /* 内容滑入动画 */
+        @keyframes slideIn {
+            0% {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            80% {
+                transform: translateX(-10px);
+            }
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* 再捡一个按钮 */
+        .another-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #5CA8CC;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .another-btn:hover {
+            background-color: #EDF7FF;
+        }
+        
+        /* 内容文字 */
+        .content-text {
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+            font-size: 16px;
+            color: #4A4A4A;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        /* 互动区 */
+        .interaction-area {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            margin-top: 20px;
+        }
+        
+        /* 回复输入框 */
+        .reply-input {
+            flex: 1;
+            min-height: 60px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 16px;
+            background-color: #FFFFFF;
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+            font-size: 14px;
+            color: #4A4A4A;
+            resize: none;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+            outline: none;
+            border: 1px solid #E8F0F5;
+        }
+        
+        .reply-input:focus {
+            background-color: #EDF7FF;
+            border: 1px solid #A0D5EF;
+        }
+        
+        /* 发送按钮 */
+        .send-btn {
+            width: 80px;
+            height: 36px;
+            background-color: #A0D5EF;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 18px;
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .send-btn:hover {
+            background-color: #78BEDD;
+        }
+        
+        /* 提示框 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #F5FAFE;
+            border: 1px solid #A0D5EF;
+            border-radius: 16px;
+            padding: 15px 25px;
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+            font-size: 14px;
+            color: #5CA8CC;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* 波纹动画 */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(160, 213, 239, 0.3);
+            transform: scale(0);
+            animation: ripple 1s ease-out;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        /* 漂流瓶图标 */
+        .floating-bottle {
+            position: fixed;
+            width: 40px;
+            height: 50px;
+            background-color: rgba(160, 213, 239, 0.8);
+            border-radius: 20px 20px 10px 10px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 1s ease;
+        }
+        
+        .floating-bottle.show {
+            opacity: 1;
+            visibility: visible;
+            animation: floatAway 1s ease-out forwards;
+        }
+        
+        @keyframes floatAway {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 回复区域样式 */
+        .replies-section {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #E8F0F5;
+        }
+        
+        .replies-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #5CA8CC;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .replies-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .reply-item {
+            padding: 15px;
+            background-color: #F5FAFE;
+            border-radius: 16px;
+            border: 1px solid #E8F0F5;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        .reply-content {
+            font-size: 15px;
+            color: #4A4A4A;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+        
+        .reply-time {
+            font-size: 12px;
+            color: #99BFD8;
+            text-align: right;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 60px;
+            }
+            
+            .bottle-page-container {
+                flex-direction: column;
+            }
+            
+            .left-section,
+            .right-section {
+                flex: 1;
+                width: 100%;
+                padding: 40px 20px;
+            }
+            
+            .right-section {
+                border-left: none;
+                border-top: 1px solid #E8F0F5;
+            }
+            
+            .wave-divider {
+                left: 0;
+                top: 50%;
+                width: 100%;
+                height: 1px;
+                background: linear-gradient(to right, #E8F5FF, #D1E9FF);
+            }
+            
+            .bottle-illustration {
+                width: 120px;
+                height: 160px;
+            }
+            
+            .interaction-area {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .send-btn {
+                align-self: center;
+                width: 120px;
+                height: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧悬浮功能栏 -->
+    <aside class="sidebar">
+        <div class="sidebar-item" data-section="agent">
+            <div class="icon">🤖</div>
+            <span>智能体</span>
+        </div>
+        <div class="sidebar-item" data-section="message-board">
+            <div class="icon">📝</div>
+            <span>留言区</span>
+        </div>
+        <div class="sidebar-item active" data-section="bottle">
+            <div class="icon">🍾</div>
+            <span>漂流瓶</span>
+        </div>
+        <div class="sidebar-item" data-section="home">
+            <div class="icon">🏠</div>
+            <span>home</span>
+        </div>
+    </aside>
+
+    <!-- 主内容区域 -->
+    <div class="main-content">
+        <div class="bottle-page-container">
+            <!-- 海浪分割线 -->
+            <div class="wave-divider"></div>
+            
+            <!-- 左侧扔漂流瓶区域 -->
+            <div class="left-section">
+                <h2 class="section-title">
+                    <span class="title-icon">🏺</span>
+                    写下你的心事/分享
+                </h2>
+                <textarea class="bottle-input" placeholder="在这里写下想分享的话/想说的心事吧～"></textarea>
+                <button class="throw-btn" id="throwBtn">扔出</button>
+                
+                <!-- 回复区域 -->
+                <div class="replies-section">
+                    <h3 class="replies-title">收到的回复</h3>
+                    <div class="replies-list" id="repliesList">
+                        <!-- 回复将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧捡漂流瓶区域 -->
+            <div class="right-section">
+                <div class="pick-section">
+                    <h2 class="section-title">
+                        <span class="title-icon">🌊</span>
+                        捡起未知的温柔
+                    </h2>
+                    <div class="bottle-illustration-container" id="bottleContainer">
+                        <div class="bottle-illustration" id="bottleIllustration">
+                            <div class="pick-tip">点击捡起一个漂流瓶</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 漂流瓶内容展示区（默认隐藏） -->
+                    <div class="bottle-content" id="bottleContent" style="display: none;">
+                        <button class="another-btn" id="anotherBtn">
+                            <span>🔄</span> 再捡一个
+                        </button>
+                        <p class="content-text" id="contentText">
+                            <!-- 内容将通过JavaScript动态添加 -->
+                        </p>
+                        <div class="interaction-area">
+                            <textarea class="reply-input" placeholder="给TA回一句温暖的话"></textarea>
+                            <button class="send-btn" id="sendBtn">回复</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 漂流瓶图标 -->
+    <div class="floating-bottle" id="floatingBottle"></div>
+
+    <script>
+        // 漂流瓶页面专用脚本
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const throwBtn = document.getElementById('throwBtn');
+            const bottleInput = document.querySelector('.bottle-input');
+            const bottleIllustration = document.getElementById('bottleIllustration');
+            const bottleContent = document.getElementById('bottleContent');
+            const contentText = document.getElementById('contentText');
+            const anotherBtn = document.getElementById('anotherBtn');
+            const replyInput = document.querySelector('.reply-input');
+            const sendBtn = document.getElementById('sendBtn');
+            const toast = document.getElementById('toast');
+            const floatingBottle = document.getElementById('floatingBottle');
+            const bottleContainer = document.getElementById('bottleContainer');
+            const repliesList = document.getElementById('repliesList');
+            
+            // 随机漂流瓶内容
+            const bottleMessages = [
+                '今天天气真好，希望看到这个漂流瓶的你也有好心情！',
+                '最近遇到了一些困难，但我相信一切都会好起来的。',
+                '分享一首我很喜欢的歌，希望你也能喜欢。',
+                '如果你正在经历低谷，记住这只是暂时的，光明就在前方。',
+                '今天是我的生日，收到你的漂流瓶是最好的礼物！',
+                '希望世界和平，每个人都能被温柔以待。',
+                '最近学会了一道新菜，味道很棒，推荐给你！',
+                '生活中有很多小确幸，比如今天喝到了一杯好喝的咖啡。',
+                '如果你感到孤独，记得你不是一个人，我们都在这个世界上彼此陪伴。',
+                '今天看到了美丽的日落，想和你分享这份美好。'
+            ];
+            
+            // 随机回复内容
+            const replyMessages = [
+                '谢谢你的分享，我也有同感！',
+                '你的话让我感到很温暖，谢谢！',
+                '希望你的愿望能够实现！',
+                '我们一起加油，一切都会好起来的！',
+                '你的分享让我今天的心情变得更好了，谢谢！',
+                '是啊，生活中有很多美好的瞬间值得我们珍惜。',
+                '很高兴收到你的漂流瓶，这真是一个美好的惊喜！',
+                '你的话让我深思，谢谢你的分享。',
+                '希望我们都能被世界温柔以待。',
+                '你的漂流瓶给我带来了好心情，谢谢！'
+            ];
+            
+            // 扔出漂流瓶
+            throwBtn.addEventListener('click', function() {
+                const message = bottleInput.value.trim();
+                if (message) {
+                    // 显示浮动漂流瓶
+                    const rect = throwBtn.getBoundingClientRect();
+                    floatingBottle.style.left = `${rect.left + rect.width / 2 - 20}px`;
+                    floatingBottle.style.top = `${rect.top + rect.height / 2 - 25}px`;
+                    floatingBottle.classList.add('show');
+                    
+                    // 清空输入框
+                    bottleInput.value = '';
+                    
+                    // 显示提示
+                    showToast('你的漂流瓶已入海～');
+                    
+                    // 重置浮动漂流瓶
+                    setTimeout(() => {
+                        floatingBottle.classList.remove('show');
+                    }, 1000);
+                    
+                    // 模拟收到回复
+                    setTimeout(() => {
+                        addReply();
+                    }, 3000);
+                } else {
+                    showToast('请先写下你的心事～');
+                }
+            });
+            
+            // 捡起漂流瓶
+            bottleIllustration.addEventListener('click', function(event) {
+                // 添加波纹效果
+                createRipple(event);
+                
+                // 旋转漂流瓶
+                bottleIllustration.style.animation = 'none';
+                bottleIllustration.offsetHeight; // 触发重排
+                bottleIllustration.style.animation = 'float 2s ease-in-out infinite';
+                bottleIllustration.style.transform = 'rotate(10deg)';
+                
+                setTimeout(() => {
+                    bottleIllustration.style.transform = 'rotate(0deg)';
+                    
+                    // 显示内容
+                    bottleContent.style.display = 'block';
+                    // 随机显示一条消息
+                    const randomIndex = Math.floor(Math.random() * bottleMessages.length);
+                    contentText.textContent = bottleMessages[randomIndex];
+                }, 500);
+            });
+            
+            // 再捡一个
+            anotherBtn.addEventListener('click', function() {
+                // 隐藏内容
+                bottleContent.style.display = 'none';
+                
+                // 重置漂流瓶动画
+                bottleIllustration.style.animation = 'none';
+                bottleIllustration.offsetHeight; // 触发重排
+                bottleIllustration.style.animation = 'float 2s ease-in-out infinite';
+            });
+            
+            // 发送回复
+            sendBtn.addEventListener('click', function() {
+                const reply = replyInput.value.trim();
+                if (reply) {
+                    // 清空输入框
+                    replyInput.value = '';
+                    // 显示提示
+                    showToast('你的温柔已送达～');
+                } else {
+                    showToast('请先写下你的回复～');
+                }
+            });
+            
+            // 添加回复
+            function addReply() {
+                const randomIndex = Math.floor(Math.random() * replyMessages.length);
+                const replyText = replyMessages[randomIndex];
+                
+                // 创建回复元素
+                const replyItem = document.createElement('div');
+                replyItem.classList.add('reply-item');
+                
+                // 获取当前时间
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                
+                // 设置回复内容
+                replyItem.innerHTML = `
+                    <div class="reply-content">${replyText}</div>
+                    <div class="reply-time">${timeString}</div>
+                `;
+                
+                // 添加到回复列表
+                repliesList.insertBefore(replyItem, repliesList.firstChild);
+                
+                // 显示提示
+                showToast('你收到了一条回复～');
+            }
+            
+            // 显示提示
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+            
+            // 创建波纹效果
+            function createRipple(event) {
+                const rect = bottleIllustration.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = event.clientX - rect.left - size / 2;
+                const y = event.clientY - rect.top - size / 2;
+                
+                for (let i = 0; i < 3; i++) {
+                    const ripple = document.createElement('div');
+                    ripple.classList.add('ripple');
+                    ripple.style.width = ripple.style.height = `${size}px`;
+                    ripple.style.left = `${x}px`;
+                    ripple.style.top = `${y}px`;
+                    ripple.style.animationDelay = `${i * 0.2}s`;
+                    bottleContainer.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 1000);
+                }
+            }
+        });
+    </script>
+    
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+/* 全局样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    /* 使用无衬线字体，优先思源黑体，其次Inter，最后Arial */
+    font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+    background-color: #FFFFFF;
+    color: #4A4A4A;
+    line-height: 1.5;
+    /* 确保字体渲染平滑 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* 左侧悬浮功能栏 */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 80px;
+    background-color: #FFFFFF;
+    border-right: 1px solid #E8F0F5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    z-index: 100;
+}
+
+.sidebar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 12px;
+    border-radius: 16px;
+    transition: all 0.3s ease;
+    color: #999999;
+}
+
+.sidebar-item:hover {
+    color: #78BEDD;
+    transform: scale(1.05);
+}
+
+.sidebar-item.active {
+    color: #5CA8CC;
+    background-color: #F5FAFE;
+}
+
+.sidebar-item .icon {
+    font-size: 24px;
+}
+
+.sidebar-item span {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+/* 中间核心聊天区 */
+.main-content {
+    flex: 1;
+    margin-left: 80px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+}
+
+/* 初始状态样式 */
+.initial-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background-color: #FCFDFE;
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+/* 顶部介绍文字 */
+.top-intro {
+    margin-bottom: 50px;
+    text-align: center;
+}
+
+.top-intro p {
+    font-size: 22px;
+    color: #5D6B78;
+    font-weight: 400;
+    line-height: 1.6;
+    animation: breathe 4s ease-in-out infinite;
+}
+
+/* 呼吸动画 */
+@keyframes breathe {
+    0%, 100% {
+        opacity: 0.8;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* 中间输入框 */
+.big-input-container {
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 40px;
+}
+
+.big-input {
+    width: 100%;
+    height: 20vh;
+    min-height: 150px;
+    max-height: 250px;
+    border-radius: 32px;
+    background-color: #F7FBFF;
+    border: none;
+    padding: 24px;
+    font-size: 16px;
+    color: #5D6B78;
+    resize: none;
+    box-shadow: 0 4px 20px rgba(184, 217, 238, 0.08);
+    transition: all 0.3s ease;
+    font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+}
+
+.big-input:focus {
+    outline: none;
+    background-color: #F7FBFF;
+    box-shadow: 0 4px 24px rgba(184, 217, 238, 0.12), 0 0 0 1px rgba(184, 217, 238, 0.2);
+}
+
+.big-input::placeholder {
+    color: #9FB2C3;
+}
+
+/* 分类按钮容器 */
+.category-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+}
+
+/* 按钮行 */
+.button-row {
+    display: flex;
+    gap: 20px;
+}
+
+/* 输入框提示文字 */
+.input-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #9FB2C3;
+    font-size: 16px;
+    font-weight: 300;
+    text-align: center;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+}
+
+.big-input:focus + .input-hint {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(-10px);
+}
+
+.big-input:not(:placeholder-shown) + .input-hint {
+    opacity: 0;
+}
+
+/* 分类按钮 */
+.category-btn {
+    background-color: #F2F7FC;
+    border: none;
+    border-radius: 30px;
+    padding: 20px 32px;
+    font-size: 16px;
+    color: #7DA9C7;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+    justify-content: center;
+}
+
+/* 按钮emoji */
+.btn-emoji {
+    font-size: 20px;
+}
+
+/* 按钮文字 */
+.btn-text {
+    font-size: 16px;
+}
+
+.category-btn:hover {
+    background-color: #E2F0FB;
+    transform: scale(1.02) translateY(-2px);
+    box-shadow: 0 4px 16px rgba(184, 217, 238, 0.1);
+}
+
+/* 悬浮提示 */
+.category-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #E2F0FB;
+    color: #5D6B78;
+    padding: 8px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    margin-bottom: 12px;
+    z-index: 1000;
+    box-shadow: 0 2px 12px rgba(184, 217, 238, 0.1);
+    font-weight: 300;
+    line-height: 1.5;
+}
+
+.category-btn:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-4px);
+}
+
+/* 调整大输入框容器为相对定位，以便提示文字定位 */
+.big-input-container {
+    position: relative;
+}
+
+/* 聊天模式样式 */
+.chat-mode {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: #FCFDFE;
+    animation: fadeInScale 0.4s ease-in-out;
+}
+
+/* 聊天内容区域 */
+.chat-content-area {
+    flex: 1;
+    padding: 40px;
+    overflow-y: auto;
+    background-color: #F9FCFF;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* 消息气泡 */
+.message-bubble {
+    max-width: 70%;
+    padding: 18px 24px;
+    border-radius: 24px;
+    line-height: 1.6;
+    font-size: 16px;
+    color: #5D6B78;
+    animation: fadeInUp 0.4s ease;
+    font-weight: 300;
+}
+
+/* 他人消息 */
+.other-message {
+    background-color: #FFFFFF;
+    align-self: flex-start;
+    box-shadow: 0 2px 12px rgba(184, 217, 238, 0.08);
+}
+
+/* 自己消息 */
+.self-message {
+    background-color: #F0F7FF;
+    align-self: flex-end;
+    box-shadow: 0 2px 12px rgba(184, 217, 238, 0.08);
+}
+
+/* 底部输入区域 */
+.chat-input-area {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    background-color: #FCFDFE;
+    gap: 16px;
+}
+
+/* 消息输入框 */
+.message-input {
+    flex: 1;
+    height: 52px;
+    border-radius: 30px;
+    background-color: #F2F7FC;
+    border: none;
+    padding: 0 24px;
+    font-size: 16px;
+    color: #5D6B78;
+    outline: none;
+    transition: all 0.3s ease;
+    font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+}
+
+.message-input:focus {
+    background-color: #F7FBFF;
+    box-shadow: 0 4px 16px rgba(184, 217, 238, 0.1);
+}
+
+.message-input::placeholder {
+    color: #9FB2C3;
+}
+
+/* 发送按钮 */
+.send-btn {
+    width: 90px;
+    height: 52px;
+    border-radius: 30px;
+    background-color: #B8D9EE;
+    color: #FFFFFF;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+}
+
+.send-btn:hover {
+    background-color: #A6CDE8;
+    transform: scale(1.03);
+    box-shadow: 0 4px 16px rgba(184, 217, 238, 0.2);
+}
+
+.send-btn:active {
+    transform: scale(0.97);
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 60px;
+        padding: 20px;
+    }
+    
+    .top-intro p {
+        font-size: 20px;
+    }
+    
+    .big-input {
+        height: 30vh;
+        min-height: 200px;
+        padding: 16px;
+    }
+    
+    .category-buttons {
+        gap: 12px;
+    }
+    
+    .category-btn {
+        font-size: 14px;
+        padding: 10px 20px;
+    }
+    
+    .chat-content-area {
+        padding: 20px;
+    }
+    
+    .message-bubble {
+        max-width: 80%;
+        padding: 12px 16px;
+        font-size: 15px;
+    }
+    
+    .chat-input-area {
+        padding: 0 20px;
+    }
+    
+    .message-input {
+        padding: 0 16px;
+    }
+    
+    .send-btn {
+        width: 70px;
+        font-size: 14px;
+    }
+}
+
+/* 反馈内容样式 */
+.chat-feedback {
+    text-align: center;
+    padding: 30px;
+    background-color: #F5FAFE;
+    border-radius: 20px;
+    border: 1px solid #E8F0F5;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.feedback-title {
+    color: #5CA8CC;
+    font-weight: 500;
+    font-size: 18px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+.feedback-text {
+    color: #4A4A4A;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 60px;
+        gap: 30px;
+    }
+
+    .sidebar-item .icon {
+        font-size: 20px;
+    }
+
+    .sidebar-item span {
+        font-size: 10px;
+    }
+
+    .main-content {
+        margin-left: 60px;
+        padding: 20px;
+    }
+
+    .chat-container {
+        gap: 16px;
+    }
+
+    .chat-box {
+        padding: 20px;
+        min-height: 400px;
+    }
+
+    .chat-footer {
+        gap: 12px;
+    }
+
+    .footer-btn {
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar {
+        width: 50px;
+        gap: 20px;
+    }
+
+    .sidebar-item {
+        padding: 8px;
+    }
+
+    .sidebar-item .icon {
+        font-size: 18px;
+    }
+
+    .sidebar-item span {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 50px;
+        padding: 16px;
+    }
+
+    .chat-header p {
+        font-size: 14px;
+    }
+
+    .chat-box {
+        padding: 16px;
+        min-height: 300px;
+    }
+
+    .chat-footer {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .footer-btn {
+        width: 100%;
+        max-width: 200px;
+        text-align: center;
+    }
+}

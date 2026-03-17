@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能体</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 智能体页面专用样式 */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: #FFFFFF;
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 40px;
+        }
+        
+        .agent-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+        }
+        
+        /* 顶部文字 */
+        .agent-title {
+            font-size: 22px;
+            font-weight: 400;
+            color: #7DA9C7;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        /* 按钮容器 */
+        .button-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        /* 功能按钮 */
+        .function-button {
+            padding: 20px 30px;
+            background-color: #E3F2FD;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            color: #7DA9C7;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .function-button:hover {
+            background-color: #BBDEFB;
+            transform: scale(1.05) translateY(-2px);
+        }
+        
+        .function-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 40px 20px;
+            }
+            
+            .agent-container {
+                gap: 40px;
+            }
+            
+            .button-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .function-button {
+                padding: 16px 24px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧悬浮功能栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-item" data-section="agent">
+                <div class="icon">🤖</div>
+                <span>智能体</span>
+            </div>
+            <div class="sidebar-item" data-section="message-board">
+                <div class="icon">📝</div>
+                <span>留言区</span>
+            </div>
+            <div class="sidebar-item" data-section="bottle">
+                <div class="icon">🍾</div>
+                <span>漂流瓶</span>
+            </div>
+            <div class="sidebar-item" data-section="home">
+                <div class="icon">🏠</div>
+                <span>home</span>
+            </div>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <div class="agent-container">
+                <!-- 顶部文字 -->
+                <div class="agent-title">
+                    Hello I'm Baymax. Your personal healthcare agent.
+                </div>
+                
+                <!-- 功能按钮 -->
+                <div class="button-container">
+                    <button class="function-button" onclick="window.location.href='chat-school.html'">
+                        📚 school work
+                    </button>
+                    <button class="function-button" onclick="window.location.href='chat-relationship.html'">
+                        💞 relationship
+                    </button>
+                    <button class="function-button" onclick="window.location.href='chat-adolescent.html'">
+                        🌱 adolescent
+                    </button>
+                    <button class="function-button" onclick="window.location.href='chat-emotional.html'">
+                        🫂 emotional
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

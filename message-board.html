@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言区</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 留言区页面专用样式 */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #FCFDFE;
+            font-family: "Source Han Sans", "PingFang SC", "Inter", Arial, sans-serif;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 80px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* 左侧悬浮功能栏 */
+        .sidebar {
+            width: 80px;
+            height: 100vh;
+            background-color: #FFFFFF;
+            border-right: 1px solid #F2F2F2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            gap: 24px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        /* 侧边栏项目 */
+        .sidebar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 12px 16px;
+            border-radius: 16px;
+            color: #9FB2C3;
+        }
+        
+        /* 侧边栏项目激活状态 */
+        .sidebar-item.active {
+            background-color: #E2F0FB;
+            color: #B8D9EE;
+        }
+        
+        /* 侧边栏项目悬停状态 */
+        .sidebar-item:hover {
+            background-color: #F0F7FF;
+            transform: translateY(-2px);
+        }
+        
+        /* 侧边栏图标 */
+        .sidebar-item .icon {
+            font-size: 20px;
+        }
+        
+        /* 侧边栏文字 */
+        .sidebar-item span {
+            font-size: 12px;
+            font-weight: 300;
+            line-height: 1.4;
+        }
+        
+        /* 上方横向用户栏 */
+        .user-bar {
+            height: 100px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-bottom: 1px solid #F2F2F2;
+            background-color: #FFFFFF;
+            overflow-x: auto;
+        }
+        
+        /* 用户头像容器 */
+        .user-avatar-container {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        /* 用户头像 */
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #B8D9EE;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #FFFFFF;
+            transition: all 0.3s ease;
+        }
+        
+        /* 选中的头像 */
+        .user-avatar-container.active .user-avatar {
+            box-shadow: 0 0 0 3px #B8D9EE;
+        }
+        
+        /* 用户名称标签 */
+        .user-name-tag {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #E2F0FB;
+            color: #5D6B78;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        /* 显示用户名称标签 */
+        .user-avatar-container:hover .user-name-tag {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-4px);
+        }
+        
+        /* 下方聊天区域 */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #FFFFFF;
+        }
+        
+        /* 聊天头部 */
+        .chat-header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            background-color: #FAFAFA;
+            border-bottom: 1px solid #F2F2F2;
+        }
+        
+        .chat-header .chat-name {
+            font-size: 18px;
+            font-weight: 400;
+            color: #5D6B78;
+        }
+        
+        /* 聊天内容 */
+        .chat-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background-color: #F9FCFF;
+        }
+        
+        /* 消息气泡 */
+        .message-bubble {
+            max-width: 70%;
+            padding: 14px 18px;
+            border-radius: 24px;
+            line-height: 1.6;
+            font-size: 16px;
+            color: #5D6B78;
+            animation: fadeInUp 0.4s ease;
+            font-weight: 300;
+        }
+        
+        /* 淡入上滑动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 他人消息 */
+        .other-message {
+            background-color: #FFFFFF;
+            align-self: flex-start;
+            border-bottom-left-radius: 8px;
+        }
+        
+        /* 自己消息 */
+        .self-message {
+            background-color: #F0F7FF;
+            align-self: flex-end;
+            border-bottom-right-radius: 8px;
+        }
+        
+        /* 底部输入区域 */
+        .input-area {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            background-color: #FAFAFA;
+            border-top: 1px solid #F2F2F2;
+        }
+        
+        /* 输入框 */
+        .message-input {
+            flex: 1;
+            height: 40px;
+            border-radius: 24px;
+            background-color: #F7FBFF;
+            border: none;
+            padding: 0 20px;
+            font-size: 16px;
+            color: #5D6B78;
+            outline: none;
+            transition: all 0.3s ease;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+        
+        .message-input:focus {
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 2px rgba(184, 217, 238, 0.2);
+        }
+        
+        .message-input::placeholder {
+            color: #9FB2C3;
+        }
+        
+        /* 发送按钮 */
+        .send-btn {
+            width: 70px;
+            height: 40px;
+            margin-left: 12px;
+            border-radius: 24px;
+            background-color: #B8D9EE;
+            color: #FFFFFF;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+        
+        .send-btn:hover {
+            background-color: #A6CDE8;
+        }
+        
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .user-bar {
+                height: 70px;
+            }
+            
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 14px;
+            }
+            
+            .chat-header {
+                height: 50px;
+            }
+            
+            .chat-header .chat-name {
+                font-size: 16px;
+            }
+            
+            .chat-content {
+                padding: 16px;
+            }
+            
+            .message-bubble {
+                max-width: 80%;
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+    <!-- 左侧悬浮功能栏 -->
+    <aside class="sidebar">
+        <div class="sidebar-item" data-section="agent">
+            <div class="icon">🤖</div>
+            <span>智能体</span>
+        </div>
+        <div class="sidebar-item active" data-section="message-board">
+            <div class="icon">📝</div>
+            <span>留言区</span>
+        </div>
+        <div class="sidebar-item" data-section="bottle">
+            <div class="icon">🍾</div>
+            <span>漂流瓶</span>
+        </div>
+        <div class="sidebar-item" data-section="home">
+            <div class="icon">🏠</div>
+            <span>home</span>
+        </div>
+    </aside>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 上方横向用户栏 -->
+            <div class="user-bar">
+                <div class="user-avatar-container active" data-user="user1">
+                    <div class="user-avatar" style="background-color: #FF6B6B;">A</div>
+                    <div class="user-name-tag">Alice</div>
+                </div>
+                <div class="user-avatar-container" data-user="user2">
+                    <div class="user-avatar" style="background-color: #4ECDC4;">B</div>
+                    <div class="user-name-tag">Bob</div>
+                </div>
+                <div class="user-avatar-container" data-user="user3">
+                    <div class="user-avatar" style="background-color: #45B7D1;">C</div>
+                    <div class="user-name-tag">Charlie</div>
+                </div>
+                <div class="user-avatar-container" data-user="user4">
+                    <div class="user-avatar" style="background-color: #96CEB4;">D</div>
+                    <div class="user-name-tag">David</div>
+                </div>
+                <div class="user-avatar-container" data-user="user5">
+                    <div class="user-avatar" style="background-color: #FFEAA7;">E</div>
+                    <div class="user-name-tag">Eve</div>
+                </div>
+            </div>
+            
+            <!-- 下方聊天区域 -->
+            <div class="chat-area">
+                <!-- 聊天头部 -->
+                <div class="chat-header">
+                    <div class="chat-name">Alice</div>
+                </div>
+                
+                <!-- 聊天内容 -->
+                <div class="chat-content" id="chatContent">
+                    <div class="message-bubble other-message">你好！最近怎么样？</div>
+                    <div class="message-bubble self-message">我很好，谢谢关心！你呢？</div>
+                    <div class="message-bubble other-message">我也不错，就是最近有点忙。</div>
+                    <div class="message-bubble self-message">忙点好，充实！</div>
+                    <div class="message-bubble other-message">是的，希望一切顺利！</div>
+                </div>
+                
+                <!-- 底部输入区域 -->
+                <div class="input-area">
+                    <input type="text" class="message-input" placeholder="输入留言…" id="messageInput">
+                    <button class="send-btn" id="sendBtn">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 留言区页面专用脚本
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const userAvatarContainers = document.querySelectorAll('.user-avatar-container');
+            const chatHeader = document.querySelector('.chat-header');
+            const chatContent = document.getElementById('chatContent');
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            
+            // 用户数据
+            const users = {
+                user1: {
+                    name: 'Alice',
+                    avatar: 'A',
+                    color: '#FF6B6B',
+                    messages: [
+                        { type: 'other', text: '你好！最近怎么样？' },
+                        { type: 'self', text: '我很好，谢谢关心！你呢？' },
+                        { type: 'other', text: '我也不错，就是最近有点忙。' },
+                        { type: 'self', text: '忙点好，充实！' },
+                        { type: 'other', text: '是的，希望一切顺利！' }
+                    ]
+                },
+                user2: {
+                    name: 'Bob',
+                    avatar: 'B',
+                    color: '#4ECDC4',
+                    messages: [
+                        { type: 'other', text: '嗨，在吗？' },
+                        { type: 'self', text: '在的，有什么事吗？' },
+                        { type: 'other', text: '没什么，就是随便聊聊。' },
+                        { type: 'self', text: '好的，最近怎么样？' }
+                    ]
+                },
+                user3: {
+                    name: 'Charlie',
+                    avatar: 'C',
+                    color: '#45B7D1',
+                    messages: [
+                        { type: 'other', text: '你好，请问有时间吗？' },
+                        { type: 'self', text: '有啊，怎么了？' },
+                        { type: 'other', text: '想请教你一个问题。' }
+                    ]
+                },
+                user4: {
+                    name: 'David',
+                    avatar: 'D',
+                    color: '#96CEB4',
+                    messages: [
+                        { type: 'other', text: '嘿，最近过得怎么样？' },
+                        { type: 'self', text: '挺好的，谢谢！' }
+                    ]
+                },
+                user5: {
+                    name: 'Eve',
+                    avatar: 'E',
+                    color: '#FFEAA7',
+                    messages: [
+                        { type: 'other', text: '你好！' },
+                        { type: 'self', text: '你好！' }
+                    ]
+                }
+            };
+            
+            // 用户头像点击事件
+            userAvatarContainers.forEach(container => {
+                container.addEventListener('click', function() {
+                    // 移除所有用户头像容器的active类
+                    userAvatarContainers.forEach(c => c.classList.remove('active'));
+                    // 为当前点击的用户头像容器添加active类
+                    this.classList.add('active');
+                    
+                    // 获取用户ID
+                    const userId = this.getAttribute('data-user');
+                    const user = users[userId];
+                    
+                    // 更新聊天头部
+                    chatHeader.innerHTML = `<div class="chat-name">${user.name}</div>`;
+                    
+                    // 更新聊天内容
+                    updateChatContent(user.messages);
+                });
+            });
+            
+            // 侧边栏智能体按钮点击事件
+            const agentButton = document.querySelector('[data-section="agent"]');
+            agentButton.addEventListener('click', function() {
+                // 移除所有用户头像容器的active类
+                userAvatarContainers.forEach(c => c.classList.remove('active'));
+                
+                // 更新聊天头部
+                chatHeader.innerHTML = `<div class="chat-name">智能体</div>`;
+                
+                // 更新聊天内容为AI聊天界面
+                updateChatContent([
+                    { type: 'other', text: '你好！我是你的智能助手，有什么可以帮助你的吗？' }
+                ]);
+                
+                // 标记当前为AI聊天模式
+                window.currentChatMode = 'ai';
+            });
+            
+            // 侧边栏留言区按钮点击事件
+            const messageBoardButton = document.querySelector('[data-section="message-board"]');
+            messageBoardButton.addEventListener('click', function() {
+                // 为第一个用户头像容器添加active类
+                userAvatarContainers[0].classList.add('active');
+                
+                // 获取第一个用户
+                const userId = userAvatarContainers[0].getAttribute('data-user');
+                const user = users[userId];
+                
+                // 更新聊天头部
+                chatHeader.innerHTML = `<div class="chat-name">${user.name}</div>`;
+                
+                // 更新聊天内容
+                updateChatContent(user.messages);
+                
+                // 标记当前为普通聊天模式
+                window.currentChatMode = 'normal';
+            });
+            
+            // 更新聊天内容
+            function updateChatContent(messages) {
+                chatContent.innerHTML = '';
+                messages.forEach(message => {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('message-bubble');
+                    bubble.classList.add(message.type === 'other' ? 'other-message' : 'self-message');
+                    bubble.textContent = message.text;
+                    chatContent.appendChild(bubble);
+                });
+                // 滚动到底部
+                chatContent.scrollTop = chatContent.scrollHeight;
+            }
+            
+            // 发送按钮点击事件
+            sendBtn.addEventListener('click', sendMessage);
+            
+            // 输入框回车事件
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // 发送消息
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                if (message) {
+                    if (window.currentChatMode === 'ai') {
+                        // AI聊天模式
+                        // 添加用户消息
+                        const aiMessages = [
+                            { type: 'other', text: '你好！我是你的智能助手，有什么可以帮助你的吗？' },
+                            { type: 'self', text: message }
+                        ];
+                        updateChatContent(aiMessages);
+                        
+                        // 模拟AI思考和回复
+                        setTimeout(() => {
+                            // 生成AI回复
+                            const aiReply = generateAIReply(message);
+                            aiMessages.push({ type: 'other', text: aiReply });
+                            updateChatContent(aiMessages);
+                        }, 1000);
+                    } else {
+                        // 普通聊天模式
+                        // 获取当前活跃用户
+                        const activeContainer = document.querySelector('.user-avatar-container.active');
+                        const userId = activeContainer.getAttribute('data-user');
+                        const user = users[userId];
+                        
+                        // 添加消息到用户数据
+                        user.messages.push({ type: 'self', text: message });
+                        
+                        // 更新聊天内容
+                        updateChatContent(user.messages);
+                    }
+                    
+                    // 清空输入框
+                    messageInput.value = '';
+                }
+            }
+            
+            // 生成AI回复
+            function generateAIReply(message) {
+                // 简单的回复逻辑
+                const replies = {
+                    '你好': '你好！很高兴见到你，有什么可以帮助你的吗？',
+                    '你是谁': '我是你的智能助手，可以回答你的问题，帮助你完成任务，或者只是陪你聊天。',
+                    '天气怎么样': '抱歉，我无法获取实时天气信息。不过你可以告诉我你所在的城市，我可以给你一些天气相关的建议。',
+                    '谢谢': '不客气！有任何问题随时告诉我。',
+                    '再见': '再见！期待下次与你聊天。'
+                };
+                
+                // 检查是否有匹配的回复
+                for (const [key, value] of Object.entries(replies)) {
+                    if (message.includes(key)) {
+                        return value;
+                    }
+                }
+                
+                // 默认回复
+                return '我理解你的意思。如果你有任何问题，随时告诉我，我会尽力帮助你！';
+            }
+        });
+    </script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
